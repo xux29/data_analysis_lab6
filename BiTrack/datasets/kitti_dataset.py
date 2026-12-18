@@ -84,9 +84,9 @@ class KittiDataset(Dataset):
         self.voxel_generator = voxel_generator
         self.point_cloud_range = point_cloud_range
         self.aug_cfg = aug_cfg
-        self.sample_ids = [
-            f.stem for f in (self.root_path / "velodyne" / self.seq).iterdir()
-        ]
+        self.sample_ids = sorted(
+            f.stem for f in (self.root_path / "velodyne" / self.seq).glob("*.bin")
+        )
 
         self.calib = Calibration(self.root_path / "calib" / f"{self.seq}.txt")
         self.img_hw_dict = json.load(open(self.root_path / "img_hw.json"))[seq]

@@ -5,7 +5,6 @@ import torch
 from rtree import index
 from shapely.geometry import Polygon
 
-from detection.voxel_rcnn.iou3d_nms.iou3d_nms_utils import boxes_iou3d_gpu
 from utils import angle_in_range, boxes_to_corners_3d, boxes_to_corners_bev
 
 from .association import Matcher
@@ -14,6 +13,9 @@ from .track import Track
 
 
 def compute_3d_iou_matrix(bboxes1: np.ndarray, bboxes2: np.ndarray):
+    # NCD/CD matching does not use this CUDA operator.
+    from detection.voxel_rcnn.iou3d_nms.iou3d_nms_utils import boxes_iou3d_gpu
+
     a = torch.from_numpy(bboxes1).float().to("cuda:0")
     b = torch.from_numpy(bboxes2).float().to("cuda:0")
     iou = boxes_iou3d_gpu(a, b).cpu().numpy()

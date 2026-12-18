@@ -6,6 +6,8 @@ import torch
 import tqdm
 from torch.nn.utils import clip_grad_norm_
 
+from jmodt.config import cfg
+
 logging.getLogger(__name__).addHandler(logging.StreamHandler())
 cur_logger = logging.getLogger(__name__)
 
@@ -121,7 +123,7 @@ class Trainer:
         prev_train_loss = -1
         prev_val_loss = -1
         counter = 0
-        scaler = torch.cuda.amp.GradScaler()
+        scaler = torch.amp.GradScaler('cuda', enabled=cfg.TRAIN.USE_AMP)
 
         with tqdm.trange(start_epoch, n_epochs, desc='epochs') as tbar, \
                 tqdm.tqdm(total=len(train_loader), leave=False, desc='train') as pbar:
@@ -130,14 +132,21 @@ class Trainer:
                 # train one epoch
                 self.model.train()
                 train_loss_epoch = []
+                val_loss_epoch = None
                 for batch in train_loader:
                     it += 1
                     self.optimizer.zero_grad()
-                    with torch.cuda.amp.autocast():
+                    with torch.amp.autocast('cuda', enabled=cfg.TRAIN.USE_AMP):
                         train_loss, tb_dict, disp_dict = self.model_fn(self.model, batch)
+                    if not torch.isfinite(train_loss):
+                        raise FloatingPointError(
+                            f'Non-finite training loss at epoch {epoch + 1}, iteration {it}: {disp_dict}'
+                        )
                     if train_loss > 0:
                         scaler.scale(train_loss).backward()
-                        clip_grad_norm_(self.params_to_update, self.grad_norm_clip)
+                        scaler.unscale_(self.optimizer)
+                        clip_grad_norm_(self.params_to_update, self.grad_norm_clip,
+                                        error_if_nonfinite=not cfg.TRAIN.USE_AMP)
                         train_loss_epoch.append(train_loss.item())
                         scaler.step(self.optimizer)
                         scaler.update()
@@ -184,7 +193,7 @@ class Trainer:
                             for key, val in eval_dict.items():
                                 self.tb_log.add_scalar('val_' + key, val, trained_epoch)
 
-                if prev_train_loss != -1 and prev_val_loss != -1:
+                if val_loss_epoch is not None and prev_train_loss != -1 and prev_val_loss != -1:
                     if train_loss_epoch < prev_train_loss and val_loss_epoch > prev_val_loss:
                         counter += 1
                         cur_logger.info("Bad train")
@@ -193,11 +202,11 @@ class Trainer:
                             break
                     else:
                         counter = 0
-                else:
+                elif val_loss_epoch is not None:
                     prev_train_loss = train_loss_epoch
                     prev_val_loss = val_loss_epoch
 
-                if val_loss_epoch < min_val_loss:
+                if val_loss_epoch is not None and val_loss_epoch < min_val_loss:
                     min_val_loss = val_loss_epoch
                     ckpt_name = os.path.join(self.ckpt_dir, 'best_model')
                     if isinstance(self.model, torch.nn.DataParallel):

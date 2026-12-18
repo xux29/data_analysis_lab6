@@ -1,0 +1,11 @@
+.venv/
+data/
+downloads/
+artifacts/
+**/__pycache__/
+**/build/
+**/*.egg-info/
+**/*.pyd
+**/*.pth
+**/output/
+.tools/

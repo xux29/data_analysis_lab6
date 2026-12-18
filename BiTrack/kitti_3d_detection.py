@@ -42,8 +42,7 @@ def model_inference(
         max_num_voxels=max_num_voxels,
     )
 
-    for seq in range(21):
-        seq = str(seq).zfill(4)
+    for seq in sorted(p.name for p in (Path(root_path) / "velodyne").iterdir() if p.is_dir()):
 
         if test_time_aug_cfgs is None:
             dataset = KittiDataset(
@@ -171,8 +170,7 @@ def reverse_aug_boxes(data_dict):
 def tta_fusion(
     root_path, output_dir: Path, model, class_names, test_time_aug_cfgs: dict
 ):
-    for seq in range(21):
-        seq = str(seq).zfill(4)
+    for seq in sorted(p.name for p in (Path(root_path) / "velodyne").iterdir() if p.is_dir()):
         middle_dir = output_dir / "middle_data"
         no_aug_dir = middle_dir / "no_aug" / seq
         dataset = KittiDataset(

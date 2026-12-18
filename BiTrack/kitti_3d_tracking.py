@@ -94,7 +94,7 @@ def main():
     for seq in frame_num_dict:
         # (seq 0001: missing 177 178 179 180)
         seq_det3d_dir = det3d_dir / seq
-        frames = [f.stem for f in seq_det3d_dir.iterdir()]
+        frames = sorted(f.stem for f in seq_det3d_dir.glob("*.txt"))
         num_frames = len(frames)
         seq_det3d_save_dir: Path = det3d_save_dir / seq
 

@@ -17,7 +17,8 @@ from jmodt.utils import train_utils
 parser = argparse.ArgumentParser(description="arg parser")
 parser.add_argument('--data_root', type=str, default='data/KITTI', help='specify the data root')
 parser.add_argument('--challenge', type=str, default='tracking', help='specify the KITTI benchmark')
-parser.add_argument('--finetune', action='store_false', help='whether to finetune the pretrained model')
+parser.add_argument('--finetune', action='store_true', help='freeze backbone and finetune link/start-end branches')
+parser.add_argument('--workers', type=int, default=0, help='data loader workers (0 is reliable on Windows)')
 parser.add_argument("--batch_size", type=int, default=12, required=True, help="the batch size for training")
 parser.add_argument('--output_dir', type=str, default='output', help='specify an output directory if needed')
 parser.add_argument("--ckpt", type=str, default=None, help="continue training from this checkpoint")
@@ -42,7 +43,7 @@ def create_dataloader(logger, split):
     data_set = KittiDataset(root_dir=args.data_root, npoints=cfg.RPN.NUM_POINTS, split=split,
                             mode='TRAIN', logger=logger, classes=cfg.CLASSES, challenge=args.challenge)
     data_loader = DataLoader(data_set, batch_size=args.batch_size, pin_memory=True, shuffle=True,
-                             num_workers=4, collate_fn=data_set.collate_batch,
+                             num_workers=args.workers, collate_fn=data_set.collate_batch,
                              drop_last=True)
     return data_set, data_loader
 
@@ -78,7 +79,7 @@ def main():
 
     # create dataloader & network & optimizer
     train_set, train_loader = create_dataloader(logger, split=cfg.TRAIN.SPLIT)
-    val_set, val_loader = create_dataloader(logger, split=cfg.TRAIN.VAL_SPLIT) if args.train_with_eval else None, None
+    val_set, val_loader = create_dataloader(logger, split=cfg.TRAIN.VAL_SPLIT) if args.train_with_eval else (None, None)
 
     fn_decorator = train_functions.model_joint_fn_decorator()
 
@@ -87,7 +88,7 @@ def main():
         model = nn.DataParallel(model)
     model.cuda()
 
-    params_to_update = model.parameters()
+    params_to_update = list(model.parameters())
 
     start_epoch = it = 0
     last_epoch = -1
@@ -109,7 +110,7 @@ def main():
             optimizer = optim.AdamW(params_to_update, lr=cfg.TRAIN.LR, weight_decay=cfg.TRAIN.WEIGHT_DECAY)
         if cfg.TRAIN.RELOAD_OPTIMIZER:
             it, start_epoch = train_utils.load_checkpoint(pure_model, optimizer, filename=args.ckpt, logger=logger)
-            last_epoch = start_epoch + 1
+            last_epoch = start_epoch - 1
         else:
             train_utils.load_checkpoint(pure_model, optimizer=None, filename=args.ckpt, logger=logger)
     else:

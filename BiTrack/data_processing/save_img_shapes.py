@@ -10,9 +10,9 @@ from PIL import Image
 def save_img_hw_json(root_dir: Path):
     img_hw_dict = {}
     img_dir = root_dir / "image_02"
-    for seq_dir in img_dir.iterdir():
+    for seq_dir in sorted(p for p in img_dir.iterdir() if p.is_dir()):
         cur_seq_img_hw_dict = {}
-        pbar = tqdm.tqdm(list(seq_dir.iterdir()))
+        pbar = tqdm.tqdm(sorted(seq_dir.glob("*.png")))
         pbar.set_description(seq_dir.name)
         for img_path in pbar:
             img = Image.open(img_path)

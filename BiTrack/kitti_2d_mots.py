@@ -62,7 +62,7 @@ def main():
                 track_out_dir, alive_car=30, car=True, mask_iou=False
             )
 
-    seq_paths = data_dir.iterdir()
+    seq_paths = sorted(p for p in data_dir.iterdir() if p.is_dir())
 
     for seq in seq_paths:
         seq_seg_out_dir = seg_out_dir / seq.name
@@ -72,7 +72,7 @@ def main():
             seq_emb_out_dir = emb_out_dir / seq.name
             seq_emb_out_dir.mkdir(exist_ok=True, parents=True)
 
-        pbar = tqdm.tqdm(list(seq.iterdir()))
+        pbar = tqdm.tqdm(sorted(seq.glob("*.png")))
         pbar.set_description(seq.name)
         for img_file in pbar:
             img = Image.open(img_file)

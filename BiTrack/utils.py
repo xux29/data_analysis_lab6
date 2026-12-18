@@ -68,6 +68,10 @@ class Calibration:
         return np.concatenate((pts_xy, depth_rect[:, np.newaxis]), axis=1)
 
 
+class DegenerateProjectionError(ValueError):
+    """A projected 3D box has no visible 2D area."""
+
+
 class KittiObjectTemplate:
     def __init__(self):
         self.cls_type = ""
@@ -127,7 +131,7 @@ class KittiObjectTemplate:
         )
 
         if (self.box2d[2] - self.box2d[0]) * (self.box2d[3] - self.box2d[1]) == 0:
-            raise ValueError
+            raise DegenerateProjectionError("Projected 2D box has zero area")
 
         return self
 

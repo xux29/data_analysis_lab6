@@ -177,6 +177,7 @@ cfg.TRAIN.VAL_SPLIT = 'small_val'
 
 cfg.TRAIN.FINETUNE = True
 cfg.TRAIN.RELOAD_OPTIMIZER = False
+cfg.TRAIN.USE_AMP = True
 cfg.TRAIN.EPOCHS = 50
 cfg.TRAIN.LR = 2e-4
 cfg.TRAIN.TMAX = 50

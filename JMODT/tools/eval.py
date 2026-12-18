@@ -306,6 +306,8 @@ def eval_tracking(logger):
     w_dis = 10
     w_se = 1
     cls_thresh = 0.85
+    score_thresh = 0
+    match_thresh = 0
 
     # MOT hyper-parameters for HA
     if args.hungarian:
@@ -396,8 +398,12 @@ def eval_tracking(logger):
                 save_kitti_tracking_format(car_results, frame_id, out_file)
         out_file.close()
         tbar.close()
-    logger.info(
-        f'total frames: {total_frames}, total time: {total_time}, frames per second: {total_frames / total_time}')
+    fps = f'{total_frames / total_time:.3f}' if total_time > 0 else 'N/A'
+    logger.info(f'total frames: {total_frames}, total time: {total_time}, frames per second: {fps}')
+    if total_frames == 0:
+        if not args.test:
+            raise SystemExit('No frames had detections. Tracking metrics are unavailable.')
+        logger.warning('No frames had detections. Tracking outputs are empty.')
 
     if not args.test:
         gt_path = os.path.join(args.data_root, 'tracking', 'training')
