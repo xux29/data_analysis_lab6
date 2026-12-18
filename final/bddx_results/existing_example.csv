@@ -1,0 +1,2 @@
+﻿clip,reference_action,reference_reason,prediction_action,prediction_reason_excerpt,action_token_f1,reason_token_f1
+2895b5bc-49bb4c73_24687,The car is stopped,The car has arrived at the intersection controlled by a red light.,The ego vehicle is stopped at a red traffic light.,"The red traffic light ahead requires the ego vehicle to stop, reducing speed and increasing stopping distance.",0.4286,0.2759

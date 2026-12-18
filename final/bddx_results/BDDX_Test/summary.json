@@ -1,0 +1,15 @@
+{
+  "archive_clips": 2132,
+  "successful": 2130,
+  "errors": 2,
+  "pending": 0,
+  "action_token_f1": {
+    "count": 2130,
+    "mean": 0.2525
+  },
+  "reason_token_f1": {
+    "count": 2130,
+    "mean": 0.1997
+  },
+  "mean_seconds_per_clip": 1.99
+}

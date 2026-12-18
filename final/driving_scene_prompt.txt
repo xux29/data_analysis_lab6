@@ -1,0 +1,14 @@
+Analyze the supplied front-facing dashcam event clip for a driving-video annotation task. The ego vehicle is the vehicle carrying the camera. Compare the beginning and end of the clip to distinguish ego motion from the motion of other actors. Use only evidence visible in the clip. Use "unknown" when a detail is unclear and "none visible" when no relevant object is visible.
+
+Return exactly these eight labeled lines in English. Replace the placeholder values and keep each field on one line.
+
+Weather: sunny, rainy, snowy, foggy, cloudy, other, or unknown
+Time: daytime, nighttime, dawn, dusk, or unknown
+Road Type: urban, highway, residential, rural, other, or unknown
+Lane Configuration: visible same-direction lane count; ego lane position; visually apparent maneuver options
+Critical Objects: up to three objects or signals relevant to ego motion; give relative location and visible state or motion
+Influence Assessment: one short sentence linking the clearest visible condition to its specific immediate safety impact; use "unknown" if the link is unclear
+Summarized Analysis: one short sentence summarizing the visible scene and how it changes over the clip
+Ego Action: one complete sentence starting with "The ego vehicle" and describing only its observed action or state
+
+Report a maneuver option only when the road layout visibly supports it from the ego lane. Distinguish traffic controls from environmental conditions and give each condition only its own effect. Avoid claims about legal permission, off-camera areas, numerical speed, and future actions without evidence. Keep Ego Action independent of the reason for the action, so the line can be scored against the BDD-X action reference. Output only the labeled fields.

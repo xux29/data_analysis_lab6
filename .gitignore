@@ -9,3 +9,5 @@ artifacts/
 **/*.pth
 **/output/
 .tools/
+/final/models/
+/final/bddx/**/*.tar
