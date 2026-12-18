@@ -1,0 +1,7 @@
+/.tools/
+/data_analysis_lab6/
+.venv/
+__pycache__/
+/final/models/
+/final/bddx/*.tar
+/final/bddx/**/*.tar

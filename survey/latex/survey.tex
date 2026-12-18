@@ -1,0 +1,83 @@
+% !TeX program = xelatex
+% Layout follows the Chinese Journal of Computers XeLaTeX submission sample.
+% TODO(author-confirm): fill the author and affiliation fields before submission.
+\documentclass[UTF8,a4paper,zihao=5,fontset=fandol]{ctexart}
+\usepackage[top=24mm,bottom=31mm,left=19mm,right=19mm]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{booktabs,tabularx,graphicx,tikz,flushend}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{caption}
+\usepackage[numbers,square,sort&compress,super]{natbib}
+\usepackage[hidelinks,pdfencoding=auto]{hyperref}
+
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{TeX Gyre Termes}}
+\setlength{\columnsep}{8mm}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\bibsep}{0.18em}
+\renewcommand{\bibfont}{\zihao{-5}\raggedright}
+\renewcommand{\dbltopfraction}{.88}
+\setcounter{dbltopnumber}{3}
+\raggedbottom
+\renewcommand{\arraystretch}{1.16}
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+\ctexset{
+  section={format=\raggedright\heiti\zihao{4},aftername=\quad,
+    beforeskip=1.3ex plus .3ex,afterskip=.9ex},
+  subsection={format=\raggedright\heiti\zihao{5},aftername=\quad,
+    beforeskip=1ex plus .2ex,afterskip=.5ex}
+}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\AuthorCN}{}
+\newcommand{\AffiliationCN}{}
+\newcommand{\AuthorEN}{}
+\newcommand{\AffiliationEN}{}
+\newcommand{\TitleCN}{具身智能的场景表征、动作生成与世界模型综述}
+\newcommand{\TitleEN}{Dynamic Scene Representations, Action Generation, and World Models for Embodied Intelligence: A Survey}
+\hypersetup{pdftitle={\TitleCN}, pdfauthor={\AuthorCN}}
+\input{figures}
+
+\begin{document}
+\twocolumn[{
+  \begin{center}
+    {\heiti\zihao{2}\TitleCN\par}
+    \ifx\AuthorCN\empty\else\vspace{.6em}{\fangsong\zihao{3}\AuthorCN\par}\fi
+    \ifx\AffiliationCN\empty\else{\zihao{6}\AffiliationCN\par}\fi
+  \end{center}
+  \begingroup\zihao{-5}
+  \noindent\textbf{摘\quad 要}\quad
+  机器人操作中的遮挡、轨迹选择和接触扰动分别考验场景表征、动作生成与控制反馈。本文以取杯、避障和放置任务为例，梳理具身智能中的机器人数据采集与合成、动态高斯表征、扩散与流匹配策略、潜空间世界模型、世界动作模型和动作解释。场景表征部分比较时间变形、持久跟踪和原生四维基元，讨论如何从重建和可视化推进到交互仿真。控制部分以动作表示和预测结果的用途为比较轴，分析生成策略、基于想象轨迹的学习、候选动作规划与视频动作联合生成。可解释性部分将中间信息的可读性、故障诊断价值及其对动作的影响对应到不同的评估。本文最后提出三个可检验的研究方向，即三维跟踪辅助未来预测、分频规划与控制，以及基于动作一致性的合成轨迹筛选。
+  \par\smallskip
+  \noindent\textbf{关键词}\quad 具身智能；动态高斯泼溅；动作生成；世界模型；机器人操作；可解释性\par
+  \noindent\textbf{中图法分类号}\quad TP242\par
+  \endgroup
+  \begin{center}
+    {\bfseries\zihao{4}\TitleEN\par}
+    \ifx\AuthorEN\empty\else\smallskip{\zihao{5}\AuthorEN\par}\fi
+    \ifx\AffiliationEN\empty\else{\zihao{6}\AffiliationEN\par}\fi
+  \end{center}
+  \begingroup\zihao{-5}\linespread{.92}\selectfont\setlength{\parindent}{0pt}
+  \textbf{Abstract}\quad
+  A robot that picks up a cup, moves around an obstacle, and places the cup in a sink has to solve several problems in succession. An occluded handle complicates localization, several approach trajectories may be feasible, and small changes during contact can invalidate a grasp. This survey uses that sequence to examine how embodied intelligence systems collect and generate data, represent dynamic scenes, produce actions, forecast outcomes, and expose intermediate information for diagnosis.
+
+  We begin with teleoperated demonstrations, datasets collected across robot embodiments, and trajectories generated in simulation. These sources vary in what they capture about scene geometry, robot motion, and recovery after contact. We then compare dynamic Gaussian representations based on time-dependent deformation, persistent correspondence, and native four-dimensional primitives. The comparison follows three questions: how well a representation renders a held-out view, how well it tracks an entity over time, and what additional structure is needed to predict the outcome of a new interaction. A scene reconstruction can support an inspection of observed motion, while a simulator also needs a specification of contact and dynamics.
+
+  For action generation, we examine conditional diffusion, flow matching, and discrete action tokenization. The comparison covers action horizon, sampling or decoding cost, and the interval between observing a change and issuing a corrective command. We distinguish three uses of prediction in control. Dreamer learns a policy from imagined latent trajectories. Action-conditioned video representations support planning by ranking candidate futures in latent space. World action models can generate future video and robot actions together, drawing on motion information in video pretraining. These designs allocate prediction to different points in the learning and execution loop, so evidence about deployment depends on the planning protocol, the observation rate, and the physical task.
+
+  We also examine two ways of making robot behavior easier to inspect: separating the relevance of a skill from its feasibility, and predicting intermediate information such as target locations or end-effector motion. We describe how to evaluate an explanation by measuring its diagnostic value and intervening on the intermediate quantities available to the policy. Finally, we propose three directions for empirical comparison: adding persistent three-dimensional tracks to latent prediction, running slower planning alongside faster corrective control, and checking video--action consistency before using synthetic trajectories for training. The proposed evaluations use occlusion, moved obstacles, and grasp recovery to connect model behavior to closed-loop outcomes.
+
+  Throughout the survey, we treat data provenance and evaluation setting as part of each comparison. A change in rendering accuracy, action latency, and task success describes different parts of the same system. Recording these outcomes together lets an experiment identify whether an improvement reaches the robot's behavior and which stage still limits performance.
+  \par\smallskip
+  \textbf{Keywords}\quad embodied intelligence; dynamic Gaussian splatting; action generation; world models; robot manipulation; explainability\par
+  \endgroup
+  \vspace{1em}
+}]
+\thispagestyle{plain}
+\input{body}
+
+\bibliographystyle{gbt7714-numerical}
+\bibliography{references}
+\end{document}
+

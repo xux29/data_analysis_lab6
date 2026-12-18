@@ -1,0 +1,95 @@
+\tikzset{
+  stage/.style={draw=black!55, fill=black!4, rounded corners=1.3pt,
+    align=center, minimum height=7mm, minimum width=29mm, inner sep=2.5pt},
+  flow/.style={-{Stealth[length=2mm]}, semithick},
+  optional/.style={flow, densely dashed}
+}
+
+\newcommand{\ClosedLoopFigure}{%
+  \begin{tikzpicture}[font=\small, node distance=5mm and 6mm,
+      stage/.append style={minimum width=20mm}]
+    \node[stage] (observe) {相机与本体\\观测};
+    \node[stage, right=of observe] (state) {场景或\\潜状态};
+    \node[stage, right=of state] (policy) {任务条件\\下的策略};
+    \node[stage, below=of policy] (execute) {执行部分动作};
+    \node[stage, below=of state] (predict) {未来预测\\与规划};
+    \node[stage, above=of state] (diagnose) {跟踪与失败诊断};
+    \draw[flow] (observe) -- (state);
+    \draw[flow] (state) -- (policy);
+    \draw[flow] (policy) -- (execute);
+    \draw[optional] (state) -- (predict);
+    \draw[optional] (predict.east) -- (policy.south west);
+    \draw[optional] (state) -- (diagnose);
+    \draw[optional] (policy.north) |- (diagnose.east);
+    \draw[flow] (execute.south) -- ++(0,-.50) -|
+      node[pos=.25,below] {环境变化} (observe.south);
+  \end{tikzpicture}%
+}
+
+\newcommand{\GaussianFigure}{%
+  \begin{tikzpicture}[font=\small, node distance=4mm and 11mm,
+      stage/.append style={minimum width=36mm}]
+    \node[stage] (a) {共享三维高斯};
+    \node[stage, right=of a] (b) {时空特征驱动变形};
+    \node[stage, right=of b] (c) {时刻 $t$ 的渲染};
+    \node[stage, below=of a] (d) {持久三维高斯};
+    \node[stage, right=of d] (e) {更新位置与旋转};
+    \node[stage, right=of e] (f) {渲染与三维点轨迹};
+    \node[stage, below=of d] (g) {原生四维高斯};
+    \node[stage, right=of g] (h) {给定时间切片};
+    \node[stage, right=of h] (i) {时刻 $t$ 的渲染};
+    \draw[flow] (a) -- (b); \draw[flow] (b) -- (c);
+    \draw[flow] (d) -- (e); \draw[flow] (e) -- (f);
+    \draw[flow] (g) -- (h); \draw[flow] (h) -- (i);
+  \end{tikzpicture}%
+}
+
+\newcommand{\ActionFigure}{%
+  \begin{tikzpicture}[font=\small, node distance=6mm and 10mm]
+    \node[stage] (input) {观测与任务条件\\加随机初值};
+    \node[stage, above right=4mm and 10mm of input] (diff) {条件迭代去噪};
+    \node[stage, below right=4mm and 10mm of input] (flow) {条件速度场积分};
+    \node[stage, right=50mm of input] (chunk) {连续动作块};
+    \node[stage, right=of chunk] (execute) {执行前若干步};
+    \draw[flow] (input.east) -- (diff.west);
+    \draw[flow] (input.east) -- (flow.west);
+    \draw[flow] (diff.east) -- (chunk.west);
+    \draw[flow] (flow.east) -- (chunk.west);
+    \draw[flow] (chunk) -- (execute);
+    \draw[flow] (execute.south) -- ++(0,-1.25) -|
+      node[pos=.25,below] {重新获取观测} (input.south);
+  \end{tikzpicture}%
+}
+
+\newcommand{\WorldFigure}{%
+  \begin{tikzpicture}[font=\small, node distance=4mm and 9mm,
+      stage/.append style={minimum width=43mm}]
+    \node[stage] (a) {DreamerV3\\真实交互经验};
+    \node[stage, right=of a] (b) {用模型展开想象轨迹};
+    \node[stage, right=of b] (c) {更新策略与价值函数};
+    \node[stage, below=of a] (d) {V-JEPA 2-AC\\观测与候选动作};
+    \node[stage, right=of d] (e) {预测未来潜状态};
+    \node[stage, right=of e] (f) {按目标选择动作};
+    \node[stage, below=of d] (g) {DreamZero\\观测与指令};
+    \node[stage, right=of g] (h) {联合预测视频与动作};
+    \node[stage, right=of h] (i) {闭环执行动作};
+    \draw[flow] (a) -- (b); \draw[flow] (b) -- (c);
+    \draw[flow] (d) -- (e); \draw[flow] (e) -- (f);
+    \draw[flow] (g) -- (h); \draw[flow] (h) -- (i);
+  \end{tikzpicture}%
+}
+
+\newcommand{\ExplanationFigure}{%
+  \begin{tikzpicture}[font=\small, node distance=5mm and 3mm,
+      stage/.append style={minimum width=22mm}]
+    \node[stage] (base) {原始中间信息};
+    \node[stage, left=of base] (box) {仅替换目标框};
+    \node[stage, right=of base] (task) {仅替换子任务};
+    \node[stage, above=of base] (input) {固定图像与指令};
+    \node[stage, below=of base] (effect) {记录末端接近位置};
+    \draw[flow] (input.south) -- (base.north); \draw[flow] (base.south) -- (effect.north);
+    \draw[flow] (input.south west) -- (box.north); \draw[flow] (box.south) -- (effect.north west);
+    \draw[flow] (input.south east) -- (task.north); \draw[flow] (task.south) -- (effect.north east);
+  \end{tikzpicture}%
+}
+
